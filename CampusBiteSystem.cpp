@@ -1,5 +1,6 @@
 #include "CampusBiteSystem.h"
 #include "Exceptions.h"
+#include "OrderStorage.h"
 #include "Payment.h"
 #include "Utils.h"
 
@@ -252,6 +253,11 @@ void CampusBiteSystem::checkoutCart(Student& student, Order*& cart) {
 
     cart->processPayment(payment, student);   // throws if the payment fails
     cart->getPayment()->printReceipt();
+
+    // save the paid order in orders.txt
+    if (!saveOrder(cart->getOrderID(), student.getName(),
+                   cart->getTotal(), statusToString(cart->getStatus())))
+        cout << "Warning: the order was not saved to the file.\n";
 
     orders.push_back(cart);                   // the system now owns this order
     cart = nullptr;
