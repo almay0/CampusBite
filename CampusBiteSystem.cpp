@@ -3,13 +3,11 @@
 #include "OrderStorage.h"
 #include "Payment.h"
 #include "Utils.h"
-
 #include <iostream>
 #include <stdexcept>
 
 using namespace std;
 
-// ---------- small input helpers (only used in this file) ----------
 namespace {
 
 string trim(const string& text) {
@@ -51,15 +49,14 @@ double readDouble(const string& prompt) {
     }
 }
 
-} // namespace
+} 
 
-// ---------- constructor / destructor ----------
 CampusBiteSystem::CampusBiteSystem() : nextUserID(1), nextOrderID(1) {
     loadSampleData();
 }
 
 CampusBiteSystem::~CampusBiteSystem() {
-    for (User* user : users)   delete user;    // deleting through User* works because ~User is virtual
+    for (User* user : users)   delete user;   
     for (Order* order : orders) delete order;
 }
 
@@ -72,7 +69,7 @@ void CampusBiteSystem::loadSampleData() {
     menu.addItem("Burger", 1.500, "Main");
     menu.addItem("Chicken Wrap", 1.200, "Main");
     FoodItem* pizza = menu.addItem("Pizza Slice", 0.800, "Main");
-    pizza->setAvailability(false);                 // sold out, to test the exception
+    pizza->setAvailability(false);                
     menu.addItem("French Fries", 0.700, "Snacks");
     menu.addItem("Cookie", 0.400, "Snacks");
     menu.addItem("Orange Juice", 0.600, "Drinks");
@@ -92,7 +89,6 @@ Order* CampusBiteSystem::findOrder(int orderID) const {
     return nullptr;
 }
 
-// ---------- main loop ----------
 void CampusBiteSystem::run() {
     bool running = true;
     while (running) {
@@ -110,7 +106,7 @@ void CampusBiteSystem::run() {
                 case 2: {
                     User* user = loginUser();
                     cout << "\nLogin successful!\n";
-                    user->displayInfo();                 // polymorphism: Student or Admin version
+                    user->displayInfo();                
                     if (Student* student = dynamic_cast<Student*>(user))
                         studentMenu(student);
                     else if (Admin* admin = dynamic_cast<Admin*>(user))
@@ -151,9 +147,8 @@ User* CampusBiteSystem::loginUser() {
     throw InvalidLoginException();
 }
 
-// ---------- student side ----------
 void CampusBiteSystem::studentMenu(Student* student) {
-    Order* cart = nullptr;           // the student's current cart (not paid yet)
+    Order* cart = nullptr;          
     try {
         bool running = true;
         while (running) {
@@ -200,7 +195,7 @@ void CampusBiteSystem::studentMenu(Student* student) {
                         if (cart == nullptr || cart->isEmpty())
                             cout << "Your cart is empty.\n";
                         else
-                            cout << *cart;                   // overloaded operator <<
+                            cout << *cart;                  
                         break;
                     case 5:
                         checkoutCart(*student, cart);
@@ -225,10 +220,10 @@ void CampusBiteSystem::studentMenu(Student* student) {
             }
         }
     } catch (...) {
-        delete cart;                 // make sure we do not leak memory if the program stops
+        delete cart;                
         throw;
     }
-    delete cart;                     // cart was not paid, so we throw it away (nullptr is fine)
+    delete cart;                     
 }
 
 void CampusBiteSystem::checkoutCart(Student& student, Order*& cart) {
@@ -251,15 +246,14 @@ void CampusBiteSystem::checkoutCart(Student& student, Order*& cart) {
         throw InvalidInputException("Invalid payment method.");
     }
 
-    cart->processPayment(payment, student);   // throws if the payment fails
+    cart->processPayment(payment, student);   
     cart->getPayment()->printReceipt();
 
-    // save the paid order in orders.txt
     if (!saveOrder(cart->getOrderID(), student.getName(),
                    cart->getTotal(), statusToString(cart->getStatus())))
         cout << "Warning: the order was not saved to the file.\n";
 
-    orders.push_back(cart);                   // the system now owns this order
+    orders.push_back(cart);                  
     cart = nullptr;
     nextOrderID++;
     cout << "Order placed! The admin will prepare it.\n";
@@ -276,7 +270,6 @@ void CampusBiteSystem::showStudentOrders(const Student& student) const {
     if (!found) cout << "You have no orders yet.\n";
 }
 
-// ---------- admin side ----------
 void CampusBiteSystem::adminMenu(Admin* admin) {
     bool running = true;
     while (running) {
