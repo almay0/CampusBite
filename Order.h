@@ -10,11 +10,6 @@
 #include <vector>
 
 
-enum class OrderStatus { PENDING, PAID, PREPARING, READY_FOR_PICKUP, COLLECTED };
-
-std::string statusToString(OrderStatus status);
-
-
 class OrderItem {
 private:
     int itemID;
@@ -40,28 +35,27 @@ private:
     int studentUserID;
     std::string studentName;
     std::vector<OrderItem> items;
-    Payment* payment;            
-    OrderStatus status;
+    Payment* payment;
+    std::string status;
 
 public:
     Order(int id, int studentId, const std::string& studentFullName);
     ~Order();
-    Order(const Order&) = delete;
-    Order& operator=(const Order&) = delete;
 
-    // Operator overloading: cart += item   adds ONE piece of the ite
-    Order& operator+=(const FoodItem& item);
+    void addItem(const FoodItem& item);
 
     void processPayment(Payment* newPayment, Student& student);
-    void advanceStatus();        
+    void advanceStatus();
 
     double getTotal() const;
     bool isEmpty() const;
     int getOrderID() const;
     int getStudentUserID() const;
-    OrderStatus getStatus() const;
+    std::string getStatus() const;
     const Payment* getPayment() const;
 
     friend std::ostream& operator<<(std::ostream& os, const Order& order);
 };
 #endif
+
+   
