@@ -4,9 +4,9 @@
 #include <iostream>
 #include <string>
 
-// Stores the information of ONE food item on the menu.
+
 class FoodItem {
-private:                       // Encapsulation: data is private
+private:                      
     int itemID;
     std::string itemName;
     double price;
@@ -18,20 +18,19 @@ public:
              const std::string& cat, bool isAvailable = true);
     ~FoodItem();
 
-    // Getters
+   
     int getItemID() const;
     std::string getItemName() const;
     double getPrice() const;
     std::string getCategory() const;
 
-    // Setters / actions (they check the data before changing it)
+    
     void updatePrice(double newPrice);
     void setAvailability(bool isAvailable);
     bool checkAvailability() const;
     void displayItem() const;
 
-    // Operator overloading
-    bool operator==(const FoodItem& other) const;   // same ID = same item
+    bool operator==(const FoodItem& other) const;   
     friend std::ostream& operator<<(std::ostream& os, const FoodItem& item);
 };
 
