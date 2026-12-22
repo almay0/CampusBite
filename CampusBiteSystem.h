@@ -1,20 +1,17 @@
 #ifndef CAMPUSBITESYSTEM_H
 #define CAMPUSBITESYSTEM_H
-
 #include "Admin.h"
 #include "Menu.h"
 #include "Order.h"
 #include "Student.h"
 #include "User.h"
-
 #include <string>
 #include <vector>
 
-// The main controller. It HAS a Menu, many Users and many Orders (composition).
 class CampusBiteSystem {
 private:
     Menu menu;
-    std::vector<User*> users;        // can hold Student* and Admin* (polymorphism)
+    std::vector<User*> users;        
     std::vector<Order*> orders;
     int nextUserID;
     int nextOrderID;
