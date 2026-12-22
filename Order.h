@@ -9,11 +9,12 @@
 #include <string>
 #include <vector>
 
+
 enum class OrderStatus { PENDING, PAID, PREPARING, READY_FOR_PICKUP, COLLECTED };
 
 std::string statusToString(OrderStatus status);
 
-// One line inside an order (for example: Burger x2).
+
 class OrderItem {
 private:
     int itemID;
@@ -32,14 +33,14 @@ public:
     void addQuantity(int extra);
 };
 
-// An Order HAS many OrderItems and HAS one Payment (composition).
+
 class Order {
 private:
     int orderID;
     int studentUserID;
     std::string studentName;
     std::vector<OrderItem> items;
-    Payment* payment;            // owned by the order, deleted in the destructor
+    Payment* payment;            
     OrderStatus status;
 
 public:
@@ -48,11 +49,11 @@ public:
     Order(const Order&) = delete;
     Order& operator=(const Order&) = delete;
 
-    // Operator overloading: cart += item   adds ONE piece of the item
+    // Operator overloading: cart += item   adds ONE piece of the ite
     Order& operator+=(const FoodItem& item);
 
     void processPayment(Payment* newPayment, Student& student);
-    void advanceStatus();        // PAID -> PREPARING -> READY -> COLLECTED
+    void advanceStatus();        
 
     double getTotal() const;
     bool isEmpty() const;
