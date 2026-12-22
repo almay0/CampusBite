@@ -3,11 +3,13 @@
 #include <iomanip>
 #include <sstream>
 #include <string>
+using namespace std;
 
-inline std::string money(double amount) {
-    std::ostringstream out;
-    out << std::fixed << std::setprecision(3) << amount << " OMR";
-    return out.str();
+inline string money(double amount) {
+    int baisa = amount * 1000 + 0.5;   
+    stringstream ss;
+    ss << baisa / 1000 << "." << setfill('0') << setw(3) << baisa % 1000 << " OMR";
+    return ss.str();
 }
 
 #endif
