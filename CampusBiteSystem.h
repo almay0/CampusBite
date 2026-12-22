@@ -4,38 +4,38 @@
 #include "Menu.h"
 #include "Order.h"
 #include "Student.h"
-#include "User.h"
 #include <string>
-#include <vector>
+using namespace std;
 
 class CampusBiteSystem {
 private:
     Menu menu;
-    std::vector<User*> users;        
-    std::vector<Order*> orders;
+    Admin* admin;
+    Student* students[100];
+    int studentCount;
+    Order* orders[100];
+    int orderCount;
     int nextUserID;
     int nextOrderID;
 
     void loadSampleData();
-    bool emailExists(const std::string& email) const;
+    bool emailExists(string email) const;
     Order* findOrder(int orderID) const;
 
     void registerStudent();
-    User* loginUser();
+    void login();
 
     void studentMenu(Student* student);
-    void checkoutCart(Student& student, Order*& cart);
+    void checkoutCart(Student& student, Order* cart);
     void showStudentOrders(const Student& student) const;
 
-    void adminMenu(Admin* admin);
+    void adminMenu();
     void showAllOrders() const;
     void showReport() const;
 
 public:
     CampusBiteSystem();
     ~CampusBiteSystem();
-    CampusBiteSystem(const CampusBiteSystem&) = delete;
-    CampusBiteSystem& operator=(const CampusBiteSystem&) = delete;
 
     void run();
 };
