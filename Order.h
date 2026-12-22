@@ -1,10 +1,8 @@
 #ifndef ORDER_H
 #define ORDER_H
-
 #include "FoodItem.h"
 #include "Payment.h"
 #include "Student.h"
-
 #include <iostream>
 #include <string>
 #include <vector>
