@@ -24,7 +24,7 @@ Menu::Menu() : nextItemID(1) {}
 
 Menu::~Menu() {
     for (FoodItem* item : items)
-        delete item;                 // free the memory we created with 'new'
+        delete item;                 
     items.clear();
 }
 
