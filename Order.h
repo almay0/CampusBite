@@ -9,7 +9,6 @@
 #include <string>
 #include <vector>
 
-
 class OrderItem {
 private:
     int itemID;
@@ -28,7 +27,6 @@ public:
     void addQuantity(int extra);
 };
 
-
 class Order {
 private:
     int orderID;
@@ -42,7 +40,9 @@ public:
     Order(int id, int studentId, const std::string& studentFullName);
     ~Order();
 
+    Order& operator+=(const FoodItem& item);
     void addItem(const FoodItem& item);
+    void display() const;
 
     void processPayment(Payment* newPayment, Student& student);
     void advanceStatus();
@@ -57,5 +57,3 @@ public:
     friend std::ostream& operator<<(std::ostream& os, const Order& order);
 };
 #endif
-
-   
