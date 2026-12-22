@@ -9,7 +9,7 @@ FoodItem::FoodItem(int id, const std::string& name, double itemPrice,
     : itemID(id), itemName(name), price(0), category(cat), available(isAvailable) {
     if (name.empty() || cat.empty())
         throw InvalidInputException("Item name and category cannot be empty.");
-    updatePrice(itemPrice);    // this also checks that the price is not negative
+    updatePrice(itemPrice);   
 }
 
 FoodItem::~FoodItem() {}
