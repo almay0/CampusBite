@@ -1,103 +1,113 @@
 #include "Menu.h"
 #include "Exceptions.h"
-
-#include <algorithm>
-#include <cctype>
-#include <iomanip>
 #include <iostream>
+using namespace std;
 
-namespace {
-std::string toLower(std::string text) {
-    std::transform(text.begin(), text.end(), text.begin(),
-                   [](unsigned char c) { return std::tolower(c); });
+string toLowerText(string text) {
+    int length = text.size();
+    int i = 0;
+    while (i < length) {
+        if (text[i] >= 'A' && text[i] <= 'Z')
+            text[i] = text[i] + 32;
+        i++;
+    }
     return text;
 }
 
 void printHeader() {
-    std::cout << "\n" << std::left << std::setw(5) << "ID" << std::setw(20) << "Name"
-              << std::setw(11) << "Category" << std::setw(12) << "Price" << "Status\n"
-              << std::string(60, '-') << "\n";
-}
+    cout << "\nID | Name | Category | Price | Status\n"
+         << "----------------------------------------\n";
 }
 
-Menu::Menu() : nextItemID(1) {}
+Menu::Menu() : itemCount(0), nextItemID(1) {}
 
 Menu::~Menu() {
-    for (FoodItem* item : items)
-        delete item;                 
-    items.clear();
+    int i = 0;
+    while (i < itemCount) {
+        delete items[i];
+        i++;
+    }
 }
 
-FoodItem* Menu::addItem(const std::string& name, double price, const std::string& category) {
+FoodItem* Menu::addItem(string name, double price, string category) {
+    if (itemCount == 100)
+        throw InvalidInputException("The menu is full.");
     FoodItem* item = new FoodItem(nextItemID, name, price, category);
-    items.push_back(item);
+    items[itemCount] = item;
+    itemCount++;
     nextItemID++;
     return item;
 }
 
 void Menu::removeItem(int itemID) {
-    for (std::size_t i = 0; i < items.size(); i++) {
+    int i = 0;
+    while (i < itemCount) {
         if (items[i]->getItemID() == itemID) {
             delete items[i];
-            items.erase(items.begin() + i);
+            while (i < itemCount - 1) {
+                items[i] = items[i + 1];
+                i++;
+            }
+            itemCount--;
             return;
         }
+        i++;
     }
     throw InvalidInputException("Item not found.");
 }
 
 FoodItem* Menu::findItem(int itemID) const {
-    for (FoodItem* item : items)
-        if (item->getItemID() == itemID)
-            return item;
+    int i = 0;
+    while (i < itemCount) {
+        if (items[i]->getItemID() == itemID)
+            return items[i];
+        i++;
+    }
     return nullptr;
 }
 
-std::vector<std::string> Menu::getCategories() const {
-    std::vector<std::string> categories;
-    for (const FoodItem* item : items) {
-        if (std::find(categories.begin(), categories.end(), item->getCategory()) == categories.end())
-            categories.push_back(item->getCategory());
-    }
-    return categories;
-}
-
 void Menu::displayMenu() const {
-    if (items.empty()) {
-        std::cout << "The menu is empty.\n";
+    if (itemCount == 0) {
+        cout << "The menu is empty.\n";
         return;
     }
     printHeader();
-    for (const FoodItem* item : items)
-        std::cout << *item << "\n";
+    int i = 0;
+    while (i < itemCount) {
+        items[i]->displayItem();
+        i++;
+    }
 }
 
-void Menu::displayByCategory(const std::string& category) const {
+void Menu::displayCategories() const {
+    cout << "Categories:";
+    int i = 0;
+    while (i < itemCount) {
+        bool shown = false;
+        int j = 0;
+        while (j < i) {
+            if (items[j]->getCategory() == items[i]->getCategory())
+                shown = true;
+            j++;
+        }
+        if (!shown)
+            cout << " [" << items[i]->getCategory() << "]";
+        i++;
+    }
+    cout << "\n";
+}
+
+void Menu::displayByCategory(string category) const {
     bool found = false;
-    for (const FoodItem* item : items) {
-        if (toLower(item->getCategory()) == toLower(category)) {
+    int i = 0;
+    while (i < itemCount) {
+        if (toLowerText(items[i]->getCategory()) == toLowerText(category)) {
             if (!found) printHeader();
-            std::cout << *item << "\n";
+            items[i]->displayItem();
             found = true;
         }
+        i++;
     }
     if (!found)
-        std::cout << "No items found in this category.\n";
-}
-
-
-void Menu::searchByName(const std::string& keyword) const {
-    if (keyword.empty())
-        throw InvalidInputException("Please type a name to search for.");
-
-    bool found = false;
-    for (const FoodItem* item : items) {
-        if (toLower(item->getItemName()).find(toLower(keyword)) != std::string::npos) {
-            if (!found) printHeader();     
-            std::cout << *item << "\n";
-            found = true;
-        }
-    }
-    if (!found)
-        std::cout << "No item matches \"" << keyword << "\".\n";
+        cout << "No items found in this category.\n";
 }
