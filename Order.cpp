@@ -12,13 +12,12 @@ int OrderItem::getQuantity() const { return quantity; }
 double OrderItem::getSubtotal() const { return unitPrice * quantity; }
 void OrderItem::addQuantity(int extra) { quantity += extra; }
 
-
 Order::Order(int id, int studentId, const std::string& studentFullName)
     : orderID(id), studentUserID(studentId), studentName(studentFullName),
       payment(nullptr), status("Pending payment") {}
 
 Order::~Order() {
-    delete payment;              
+    delete payment;
 }
 
 Order& Order::operator+=(const FoodItem& item) {
@@ -37,6 +36,14 @@ Order& Order::operator+=(const FoodItem& item) {
     return *this;
 }
 
+void Order::addItem(const FoodItem& item) {
+    *this += item;
+}
+
+void Order::display() const {
+    std::cout << *this;
+}
+
 void Order::processPayment(Payment* newPayment, Student& student) {
     if (items.size() == 0) {
         delete newPayment;
@@ -49,7 +56,7 @@ void Order::processPayment(Payment* newPayment, Student& student) {
     try {
         newPayment->pay(student);
     } catch (...) {
-        delete newPayment;       
+        delete newPayment;
         throw;
     }
     payment = newPayment;
@@ -96,6 +103,3 @@ std::ostream& operator<<(std::ostream& os, const Order& order) {
         os << "Payment : " << order.payment->getMethodName() << "\n";
     return os;
 }
-
-
-
