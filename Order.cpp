@@ -2,20 +2,6 @@
 #include "Exceptions.h"
 #include "Utils.h"
 
-#include <iomanip>
-
-std::string statusToString(OrderStatus status) {
-    switch (status) {
-        case OrderStatus::PENDING:          return "Pending payment";
-        case OrderStatus::PAID:             return "Paid - sent to admin";
-        case OrderStatus::PREPARING:        return "Preparing";
-        case OrderStatus::READY_FOR_PICKUP: return "Ready for pickup";
-        case OrderStatus::COLLECTED:        return "Collected";
-    }
-    return "Unknown";
-}
-
-
 OrderItem::OrderItem(int id, const std::string& itemName, double price, int qty)
     : itemID(id), name(itemName), unitPrice(price), quantity(qty) {}
 
@@ -29,21 +15,21 @@ void OrderItem::addQuantity(int extra) { quantity += extra; }
 
 Order::Order(int id, int studentId, const std::string& studentFullName)
     : orderID(id), studentUserID(studentId), studentName(studentFullName),
-      payment(nullptr), status(OrderStatus::PENDING) {}
+      payment(nullptr), status("Pending payment") {}
 
 Order::~Order() {
     delete payment;              
 }
 
 Order& Order::operator+=(const FoodItem& item) {
-    if (status != OrderStatus::PENDING)
+    if (status != "Pending payment")
         throw InvalidInputException("You cannot change an order that is already paid.");
     if (!item.checkAvailability())
         throw ItemUnavailableException(item.getItemName());
 
-    for (OrderItem& line : items) {
-        if (line.getItemID() == item.getItemID()) {
-            line.addQuantity(1);
+    for (unsigned int i = 0; i < items.size(); i++) {
+        if (items[i].getItemID() == item.getItemID()) {
+            items[i].addQuantity(1);
             return *this;
         }
     }
@@ -52,11 +38,11 @@ Order& Order::operator+=(const FoodItem& item) {
 }
 
 void Order::processPayment(Payment* newPayment, Student& student) {
-    if (items.empty()) {
+    if (items.size() == 0) {
         delete newPayment;
         throw InvalidInputException("The order is empty.");
     }
-    if (status != OrderStatus::PENDING) {
+    if (status != "Pending payment") {
         delete newPayment;
         throw InvalidInputException("This order is already paid.");
     }
@@ -67,48 +53,49 @@ void Order::processPayment(Payment* newPayment, Student& student) {
         throw;
     }
     payment = newPayment;
-    status = OrderStatus::PAID;
+    status = "Paid - sent to admin";
 }
 
 void Order::advanceStatus() {
-    switch (status) {
-        case OrderStatus::PENDING:
-            throw InvalidInputException("This order is not paid yet.");
-        case OrderStatus::PAID:
-            status = OrderStatus::PREPARING; break;
-        case OrderStatus::PREPARING:
-            status = OrderStatus::READY_FOR_PICKUP; break;
-        case OrderStatus::READY_FOR_PICKUP:
-            status = OrderStatus::COLLECTED; break;
-        case OrderStatus::COLLECTED:
-            throw InvalidInputException("This order is already collected.");
-    }
+    if (status == "Pending payment")
+        throw InvalidInputException("This order is not paid yet.");
+    else if (status == "Paid - sent to admin")
+        status = "Preparing";
+    else if (status == "Preparing")
+        status = "Ready for pickup";
+    else if (status == "Ready for pickup")
+        status = "Collected";
+    else
+        throw InvalidInputException("This order is already collected.");
 }
 
 double Order::getTotal() const {
     double total = 0;
-    for (const OrderItem& line : items)
-        total += line.getSubtotal();
+    for (unsigned int i = 0; i < items.size(); i++)
+        total += items[i].getSubtotal();
     return total;
 }
 
-bool Order::isEmpty() const { return items.empty(); }
+bool Order::isEmpty() const { return items.size() == 0; }
 int Order::getOrderID() const { return orderID; }
 int Order::getStudentUserID() const { return studentUserID; }
-OrderStatus Order::getStatus() const { return status; }
+std::string Order::getStatus() const { return status; }
 const Payment* Order::getPayment() const { return payment; }
 
 std::ostream& operator<<(std::ostream& os, const Order& order) {
     os << "\n------ ORDER #" << order.orderID << " ------\n"
        << "Student : " << order.studentName << "\n"
-       << "Status  : " << statusToString(order.status) << "\n";
-    int number = 1;
-    for (const OrderItem& line : order.items) {
-        os << " " << number++ << ". " << std::left << std::setw(18) << line.getName()
-           << "x" << std::setw(4) << line.getQuantity() << money(line.getSubtotal()) << "\n";
+       << "Status  : " << order.status << "\n";
+    for (unsigned int i = 0; i < order.items.size(); i++) {
+        os << " " << i + 1 << ". " << order.items[i].getName()
+           << " x" << order.items[i].getQuantity()
+           << " = " << money(order.items[i].getSubtotal()) << "\n";
     }
     os << "Total   : " << money(order.getTotal()) << "\n";
     if (order.payment != nullptr)
         os << "Payment : " << order.payment->getMethodName() << "\n";
     return os;
 }
+
+
+
