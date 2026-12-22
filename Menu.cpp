@@ -85,8 +85,7 @@ void Menu::displayByCategory(const std::string& category) const {
         std::cout << "No items found in this category.\n";
 }
 
-// Shows every item whose name contains the keyword (upper/lower case does not matter).
-// Example: "pizza" finds "Pizza Slice".
+
 void Menu::searchByName(const std::string& keyword) const {
     if (keyword.empty())
         throw InvalidInputException("Please type a name to search for.");
@@ -94,7 +93,7 @@ void Menu::searchByName(const std::string& keyword) const {
     bool found = false;
     for (const FoodItem* item : items) {
         if (toLower(item->getItemName()).find(toLower(keyword)) != std::string::npos) {
-            if (!found) printHeader();     // print the table header only once
+            if (!found) printHeader();     
             std::cout << *item << "\n";
             found = true;
         }
