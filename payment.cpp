@@ -1,9 +1,8 @@
 #include "Payment.h"
 #include "Exceptions.h"
 #include "Utils.h"
-#include <algorithm>
-#include <cctype>
 #include <iostream>
+using namespace std;
 int Payment::receiptCounter = 1000;
 Payment::Payment(double paymentAmount)
     : amount(paymentAmount), successful(false), receiptNumber(0) {}
@@ -11,7 +10,7 @@ Payment::Payment(double paymentAmount)
 Payment::~Payment() {}
 
 void Payment::printReceipt() const {
-    std::cout << "\n------- RECEIPT #" << receiptNumber << " -------\n"
+    cout << "\n------- RECEIPT #" << receiptNumber << " -------\n"
               << "Method : " << getMethodName() << "\n"
               << "Amount : " << money(amount) << "\n"
               << "Status : " << (successful ? "SUCCESS" : "FAILED") << "\n";
@@ -26,22 +25,28 @@ void WalletPayment::pay(Student& student) {
     receiptNumber = ++receiptCounter;     
 }
 
-std::string WalletPayment::getMethodName() const { return "Wallet"; }
-CardPayment::CardPayment(double paymentAmount, const std::string& card)
+string WalletPayment::getMethodName() const { return "Wallet"; }
+CardPayment::CardPayment(double paymentAmount, const string& card)
     : Payment(paymentAmount), cardNumber(card) {}
 
 void CardPayment::pay(Student&) {
-    bool allDigits = std::all_of(cardNumber.begin(), cardNumber.end(),
-                                 [](unsigned char c) { return std::isdigit(c); });
+    bool allDigits = true;
+    int length = cardNumber.size();
+    int i = 0;
+    while (i < length) {
+        if (cardNumber[i] < '0' || cardNumber[i] > '9')
+            allDigits = false;
+        i++;
+    }
     if (cardNumber.size() != 16 || !allDigits)
         throw PaymentFailedException("the card number must have exactly 16 digits.");
 
     successful = true;
     receiptNumber = ++receiptCounter;   
 }
-std::string CardPayment::getMethodName() const { return "Card"; }
+string CardPayment::getMethodName() const { return "Card"; }
 
 void CardPayment::printReceipt() const {
     Payment::printReceipt();
-    std::cout << "Card   : **** **** **** " << cardNumber.substr(12) << "\n";
+    cout << "Card   : **** **** **** " << cardNumber.substr(12) << "\n";
 }
