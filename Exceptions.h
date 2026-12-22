@@ -1,14 +1,12 @@
 #ifndef EXCEPTIONS_H
 #define EXCEPTIONS_H
-#include <exception>
+#include <stdexcept>
 #include <string>
-class CampusBiteException : public std::exception {
-protected:
-    std::string message;
+using namespace std;
+
+class CampusBiteException : public runtime_error {
 public:
-    explicit CampusBiteException(const std::string& msg) : message(msg) {}
-    virtual ~CampusBiteException() noexcept {}
-    const char* what() const noexcept override { return message.c_str(); }
+    CampusBiteException(string msg) : runtime_error(msg) {}
 };
 class InvalidLoginException : public CampusBiteException {
 public:
@@ -16,7 +14,7 @@ public:
 };
 class ItemUnavailableException : public CampusBiteException {
 public:
-    explicit ItemUnavailableException(const std::string& itemName)
+    ItemUnavailableException(string itemName)
         : CampusBiteException("Sorry, '" + itemName + "' is not available right now.") {}
 };
 class InsufficientBalanceException : public CampusBiteException {
@@ -26,12 +24,11 @@ public:
 };
 class PaymentFailedException : public CampusBiteException {
 public:
-    explicit PaymentFailedException(const std::string& reason)
-        : CampusBiteException("Payment failed: " + reason) {}
+    PaymentFailedException(string reason) : CampusBiteException("Payment failed: " + reason) {}
 };
 class InvalidInputException : public CampusBiteException {
 public:
-    explicit InvalidInputException(const std::string& reason)
-        : CampusBiteException(reason) {}
+    InvalidInputException(string reason) : CampusBiteException(reason) {}
 };
+
 #endif
