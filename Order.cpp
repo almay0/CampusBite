@@ -15,7 +15,7 @@ std::string statusToString(OrderStatus status) {
     return "Unknown";
 }
 
-//  OrderItem 
+
 OrderItem::OrderItem(int id, const std::string& itemName, double price, int qty)
     : itemID(id), name(itemName), unitPrice(price), quantity(qty) {}
 
@@ -26,13 +26,13 @@ int OrderItem::getQuantity() const { return quantity; }
 double OrderItem::getSubtotal() const { return unitPrice * quantity; }
 void OrderItem::addQuantity(int extra) { quantity += extra; }
 
-// Order 
+
 Order::Order(int id, int studentId, const std::string& studentFullName)
     : orderID(id), studentUserID(studentId), studentName(studentFullName),
       payment(nullptr), status(OrderStatus::PENDING) {}
 
 Order::~Order() {
-    delete payment;              // safe even when payment is nullptr
+    delete payment;              
 }
 
 Order& Order::operator+=(const FoodItem& item) {
@@ -63,7 +63,7 @@ void Order::processPayment(Payment* newPayment, Student& student) {
     try {
         newPayment->pay(student);
     } catch (...) {
-        delete newPayment;       // payment failed, so we clean up and pass the error on
+        delete newPayment;       
         throw;
     }
     payment = newPayment;
